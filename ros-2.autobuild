@@ -1,4 +1,4 @@
-import_package "slam/g2o" do |pkg|
+colcon_import_package "slam/g2o" do |pkg|
     pkg.depends_on "suitesparse"
 end
 
@@ -10,7 +10,7 @@ colcon_package "pointmatcher", move_to: "slam" do |pkg|
 end
 
 colcon_import_package "slam/slam3d", libname: "slam3d"
-import_package "slam3d_octomap"
+colcon_import_package "slam3d_octomap"
 move_package "slam3d_octomap", "slam"
 
 colcon_package "slam3d_ros2", move_to: "slam"
