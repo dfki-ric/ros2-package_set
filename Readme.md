@@ -100,6 +100,16 @@ These can be changed with `autoproj reconfigure`:
 * ROS_OSDEP_FORCE_UPDATE - regenerate the OS dependency definitions from rosdep once
 * COLCON_USE_SYMLINK_INSTALL - call colcon with `--symlink-install` when building with autoproj
 
+The OS dependency definitions can also be regenerated without autoproj, with
+`lib/rosdep_import.py` (Python 3 and PyYAML), which writes the same files as
+the Ruby importer:
+
+    lib/rosdep_import.py --force jazzy                     # the latest rosdistro tag of jazzy
+    lib/rosdep_import.py --force --tag jazzy/2026-10-05 jazzy
+
+Without `--force` it imports only when `ubuntu.osdeps-<distro>` or
+`ros.osdeps-<distro>` is missing, as init.rb does.
+
 
 # Tips
 
