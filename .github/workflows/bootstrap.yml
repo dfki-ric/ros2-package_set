@@ -30,7 +30,16 @@ jobs:
     # - uses: actions/checkout@v4  ## no need to checkout, this is done by autoproj_bootstrap
     - name: Install dependencies
       run: |
-        sudo apt-get -y update && sudo apt-get -y install wget ruby-dev ssh git sudo build-essential libunwind-dev ccache
+        # Retry failed downloads and give up on stalled connections sooner (default 120 s)
+        echo 'Acquire::Retries "3"; Acquire::http::Timeout "30";' |
+          sudo tee /etc/apt/apt.conf.d/80-ci-retries
+        # Recommended packages (also of the osdeps that autoproj installs) are hundreds of MB the
+        # build does not need
+        echo 'APT::Install-Recommends "false";' | sudo tee /etc/apt/apt.conf.d/80-ci-no-recommends
+        # One command per line: bash -e ignores a failure before && (a failed update would skip
+        # the install, but the step would succeed)
+        sudo apt-get -y update
+        sudo apt-get -y install wget ruby-dev ssh git sudo build-essential libunwind-dev ccache
         git config --global user.name "GitHub runner" && git config --global user.email "runner@github.com"
       shell: bash
     - name: bootstrap_buildconf
@@ -38,7 +47,7 @@ jobs:
         PR_REPO: ${{ github.event.pull_request.head.repo.full_name }}
         PR_BRANCH: ${{ github.head_ref }}
       run: |
-        wget https://rock-robotics.org/autoproj_bootstrap
+        wget https://www.rock-robotics.org/autoproj_bootstrap
         ruby autoproj_bootstrap ${{ matrix.bootstrap_flags }} --no-interactive \
           git https://github.com/dfki-ric/ros2-buildconf
         # For pull requests, take this package set from the PR branch right away: its init.rb and
@@ -51,6 +60,9 @@ jobs:
         # Check out packageset and configure variables
         . env.sh && aup --config --no-interactive
     - name: update
+      # Normally 2-4 minutes, but stalled apt downloads from the runners' mirror can hang it for
+      # an hour, undetected by apt's own timeouts; fail instead (rerun the job manually)
+      timeout-minutes: 20
       run: |
         # -k: report all import/osdeps errors at once (still fails the step)
         source env.sh && autoproj update --no-interactive -k
