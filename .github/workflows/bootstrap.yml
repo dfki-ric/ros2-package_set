@@ -16,6 +16,12 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-22.04, ubuntu-24.04, ubuntu-26.04]
+        include:
+          # autoproj and autobuild from their master branches, for fixes not released yet
+          # (autoproj > 2.18.1): rock-core/autoproj#427 (osrepos keys without apt-key, which
+          # 26.04 does not have). The other releases test the released gems.
+          - os: ubuntu-26.04
+            bootstrap_flags: --dev
       fail-fast: false
     runs-on: ${{ matrix.os }}
     # Ubuntu 26.04 (ROS 2 lyrical) is nice-to-have for now: a failure does not fail the workflow
@@ -27,26 +33,14 @@ jobs:
         sudo apt-get -y update && sudo apt-get -y install wget ruby-dev ssh git sudo build-essential libunwind-dev ccache
         git config --global user.name "GitHub runner" && git config --global user.email "runner@github.com"
       shell: bash
-    # Ubuntu 26.04 has no apt-key, which autoproj needs for the key entries in ros-2.osrepos,
-    # so add the ROS 2 apt source the official way (ros2-apt-source) before autoproj runs
-    - name: Add ROS 2 apt source
-      if: ${{ matrix.os == 'ubuntu-26.04' }}
-      env:
-        GH_TOKEN: ${{ github.token }}
-      run: |
-        version=$(gh release view --repo ros-infrastructure/ros-apt-source --json tagName --jq .tagName)
-        codename=$(. /etc/os-release && echo "${UBUNTU_CODENAME:-$VERSION_CODENAME}")
-        gh release download "$version" --repo ros-infrastructure/ros-apt-source \
-          --pattern "ros2-apt-source_${version}.${codename}_all.deb" --output /tmp/ros2-apt-source.deb
-        sudo dpkg -i /tmp/ros2-apt-source.deb
-        sudo apt-get -y update
     - name: bootstrap_buildconf
       env:
         PR_REPO: ${{ github.event.pull_request.head.repo.full_name }}
         PR_BRANCH: ${{ github.head_ref }}
       run: |
         wget https://rock-robotics.org/autoproj_bootstrap
-        ruby autoproj_bootstrap --no-interactive git https://github.com/dfki-ric/ros2-buildconf
+        ruby autoproj_bootstrap ${{ matrix.bootstrap_flags }} --no-interactive \
+          git https://github.com/dfki-ric/ros2-buildconf
         # For pull requests, take this package set from the PR branch right away: its init.rb and
         # osdeps already apply to the configuration below (switching after it would configure
         # with master's version, e.g. without a ROS_DISTRO default for a new Ubuntu release)

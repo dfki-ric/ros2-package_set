@@ -17,3 +17,14 @@
           id: C1CF6E31E6BADE8868B172B4F42ED6FBAB17C654
         - type: repo
           repo: deb http://packages.ros.org/ros2/ubuntu noble main
+    # 26.04 has no apt-key: the key needs a name (signed-by keyring), referenced by the
+    # repository entry. This needs autoproj > 2.18.1 (rock-core/autoproj#427; until it is
+    # released, bootstrap 26.04 with --dev).
+    - resolute:
+        - type: repo
+          repo: deb http://packages.ros.org/ros2/ubuntu resolute main
+          key: ros2
+        - type: key
+          name: ros2
+          id: C1CF6E31E6BADE8868B172B4F42ED6FBAB17C654
+          url: https://raw.githubusercontent.com/ros/rosdistro/master/ros.key
