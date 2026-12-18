@@ -12,7 +12,10 @@ version_control:
     github: ethz-asl/libnabo
 
   - pointmatcher:
-    github: norlab-ulaval/libpointmatcher
+    # branch of https://github.com/norlab-ulaval/libpointmatcher/pull/614 (Boost >= 1.89 has no
+    # system component) until it is merged
+    github: nim65s/libpointmatcher
+    branch: boost-system
 
   - slam/slam3d:
     github: dfki-ric/slam3d
@@ -49,11 +52,7 @@ version_control:
   - planning/sbpl:
     github: sbpl/sbpl
   - planning/sbpl_spline_primitives:
-    github: pierrewillenbrockdfki/planning-sbpl_spline_primitives
-    branch: feature/qt4-qt5
-    # github: rock-planning/planning-sbpl_spline_primitives
-    # branch: feature/qt5
-      # - $AUTOPROJ_SOURCE_DIR/patches/control-trajectory_follower.patch
+    github: rock-planning/planning-sbpl_spline_primitives
   - slam/maps:
     github: envire/slam-maps
 
@@ -114,7 +113,7 @@ version_control:
 
   - envire/envire_core:
     github: envire/envire-envire_core
-    branch: mars2_ros2
+    branch: mars2_new_core
 
   - envire/envire_types:
     github: envire/envire-envire_types
@@ -149,7 +148,6 @@ version_control:
 
   - tools/plugin_manager:
     github: dfki-ric/tools-plugin_manager
-    branch: own_class_loader
 
   - slam/vdb_mapping:
     github: fzi-forschungszentrum-informatik/vdb_mapping
