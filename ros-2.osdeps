@@ -14,8 +14,7 @@ suitesparse:
   ubuntu: libsuitesparse-dev
 
 ros-dev-tools:
-    ubuntu:
-        '20.04,22.04,24.04,26.04': ros-dev-tools
+    ubuntu: ros-dev-tools
 
 google-test:      
     ubuntu: libgtest-dev
@@ -23,8 +22,9 @@ google-test:
 osg:
     ubuntu: libopenscenegraph-dev
 
+# qttools5-dev: Qt5::UiPlugin (gui/vizkit3d), included in Rock's qt5 osdep as well
 qt5:
-    ubuntu: qtbase5-dev
+    ubuntu: [qtbase5-dev, qttools5-dev]
 
 qt5-opengl:
     debian,ubuntu: libqt5opengl5-dev
