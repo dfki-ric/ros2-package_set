@@ -3,7 +3,11 @@ import_package "slam/g2o" do |pkg|
 end
 
 colcon_package "pclomp", move_to: "slam"
-colcon_package "nabo", move_to: "slam"
+colcon_package "nabo", move_to: "slam" do |pkg|
+    # The Python bindings are not used here, and on Ubuntu 26.04 they fail to build: CMake only
+    # checks for the numpy module, its headers are in python3-numpy-dev
+    pkg.add_cmake_arg("-DLIBNABO_BUILD_PYTHON=OFF")
+end
 
 colcon_package "pointmatcher", move_to: "slam" do |pkg|
     pkg.depends_on "nabo"
@@ -38,3 +42,11 @@ colcon_package "ground_segmentation_ros2", move_to: "perception" do |pkg|
 end
 
 colcon_package "nav2_ground_consistency_costmap_plugin", move_to: "navigation"
+# ament_target_dependencies was removed in lyrical; the rolling branch no longer uses it (and
+# uses nav2's lifecycle manager, so it may not build on older distros). Entries of the
+# package set's version_control list are merged in order, so this one updates source.yml's.
+if %w[lyrical rolling].include?(Autoproj.config.get("ROS_DISTRO"))
+    Autoproj.manifest.package_set("ros2").add_version_control_entry(
+        "nav2_ground_consistency_costmap_plugin", "branch" => "rolling"
+    )
+end
