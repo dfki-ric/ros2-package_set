@@ -24,8 +24,6 @@ jobs:
             bootstrap_flags: --dev
       fail-fast: false
     runs-on: ${{ matrix.os }}
-    # Ubuntu 26.04 (ROS 2 lyrical) is nice-to-have for now: a failure does not fail the workflow
-    continue-on-error: ${{ matrix.os == 'ubuntu-26.04' }}
     steps:
     # - uses: actions/checkout@v4  ## no need to checkout, this is done by autoproj_bootstrap
     - name: Install dependencies
@@ -82,6 +80,7 @@ jobs:
           ccache --set-config=compression=true
 
     - name: Build
+      id: build
       env:
         # CMake 4 (Ubuntu 26.04) rejects cmake_minimum_required < 3.5, which some packages still use
         CMAKE_POLICY_VERSION_MINIMUM: ${{ matrix.os == 'ubuntu-26.04' && '3.5' || '' }}
@@ -92,6 +91,12 @@ jobs:
           # for packages with enabled tests, so building the tests fails where they need more
           colcon build --continue-on-error --cmake-args "-DCMAKE_C_COMPILER_LAUNCHER=ccache" "-DCMAKE_CXX_COMPILER_LAUNCHER=ccache" "-DCMAKE_BUILD_TYPE=Release" \
             "-DBUILD_TESTING=OFF"
+
+    - name: Evict old ccache entries
+      # Drop objects of old source revisions, so that the saved cache does not keep growing.
+      # Only after a successful build: a failed one may not have used everything it needs.
+      if: steps.build.outcome == 'success'
+      run: ccache --evict-older-than 7d
 
     - name: Show ccache stats
       if: always()
