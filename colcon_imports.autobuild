@@ -56,6 +56,11 @@ colcon_import_package 'simulation/mars2/mars_ode_collision'
 colcon_import_package 'simulation/mars2/mars_scene_loader'
 colcon_import_package 'simulation/mars2/mars_particle_system'
 colcon_import_package 'simulation/mars2/mars_skydome'
+# Temporarily not in the default build: since mars_scene_loader 81c359d (2026-12-18) it no
+# longer gets the osg_lines include path that mars_core's public Simulator.hpp needs, as
+# mars_core.pc does not require osg_lines. mars_app depends on mars_scene_loader.
+remove_from_default 'simulation/mars2/mars_scene_loader'
+remove_from_default 'simulation/mars2/mars_app'
 
 colcon_import_collection_package "simulation/graphics_collection", "osg_animations"
 colcon_import_collection_package "simulation/graphics_collection", "osg_frames"
